@@ -806,7 +806,8 @@ function geoSplitPanel() {
     '<h3>&#128506; Split North/South by Location</h3>' +
     '<p>Paste the 48 qualifiers, one per line, best seed first. The 24 northernmost schools (by latitude) go North; ' +
     'the rest go South. Each side keeps your order, so seeds 1&ndash;24 follow the list. ' +
-    'Or use <b>Map current seeds</b> to check teams you already entered.</p>' +
+    'Or pick a class and click <b>Load Class from Sheet</b> to pull its seeds (1&ndash;48) from the bracket sheet. ' +
+    '<b>Map current seeds</b> checks teams you already entered.</p>' +
     '<div class="geo-cols">' +
       '<div><textarea id="geo-input" placeholder="Lena-Winslow\nCamp Point (Central)\n…">' + escHtml(saved) + '</textarea></div>' +
       '<div><div id="geo-map"></div>' +
@@ -815,6 +816,9 @@ function geoSplitPanel() {
         '<span>Dashed line = split</span></div></div>' +
     '</div>' +
     '<div class="action-row" style="margin-top:12px;">' +
+      '<select id="geo-class" style="width:auto;padding:6px 10px;">' +
+        ['1A','2A','3A','4A','5A','6A'].map(c => '<option>' + c + '</option>').join('') + '</select>' +
+      '<button class="btn btn-secondary btn-sm" onclick="geoLoadFromSheet()">Load Class from Sheet</button>' +
       '<button class="btn btn-accent btn-sm" onclick="geoSplit()">Split &amp; Fill Seeds</button>' +
       '<button class="btn btn-secondary btn-sm" onclick="geoMapCurrent()">Map Current Seeds</button>' +
     '</div>' +
@@ -829,8 +833,11 @@ function initGeoMap() {
   if (!el || typeof L === 'undefined') return;
   if (geoMap) { geoMap.remove(); geoMap = null; }
   geoMap = L.map(el, { scrollWheelZoom: false }).setView([40.0, -89.2], 6);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 18
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 18,
+    // Page sets no-referrer for logo images; OSM tiles need a referrer
+    referrerPolicy: 'strict-origin-when-cross-origin'
   }).addTo(geoMap);
   geoLayer = L.layerGroup().addTo(geoMap);
 }
@@ -877,6 +884,21 @@ function geoSplit() {
     escHtml(byLat[23].n) + '. Northernmost South team: ' + escHtml(byLat[24].n) + '.</span>';
 }
 
+// Fill the list from the sheet: bracket column (D) = class, ordered by seed column (C).
+// Seeds are plain numbers 1-48; an old N/S prefix is ignored.
+function geoLoadFromSheet() {
+  const cls = document.getElementById('geo-class').value;
+  const status = document.getElementById('geo-status');
+  if (!SCHOOLS.length) { status.innerHTML = '<span class="warn">School list is still loading \u2014 try again in a second.</span>'; return; }
+  const field = SCHOOLS.map((s, i) => ({ ...s, row: i, seedNum: parseInt(String(s.s).replace(/^[NS]/i, '')) }))
+    .filter(s => s.t.toUpperCase() === cls && isFinite(s.seedNum))
+    .sort((a, b) => a.seedNum - b.seedNum || a.row - b.row);
+  if (!field.length) { status.innerHTML = '<span class="warn">No ' + cls + ' teams with seeds in the sheet.</span>'; return; }
+  document.getElementById('geo-input').value = field.map(s => s.n).join('\n');
+  if (field.length === 48) geoSplit();
+  else status.innerHTML = '<span class="warn">Loaded ' + field.length + ' ' + cls + ' teams from the sheet \u2014 a split bracket needs 48.</span>';
+}
+
 function geoFill(id, s) {
   const tn = document.getElementById('tn-' + id), lu = document.getElementById('lu-' + id);
   if (!tn || !lu) return;
@@ -905,7 +927,7 @@ function geoMapCurrent() {
   }
   geoDraw(N, S, cutLat, new Set(wrong.map(t => t.n)));
   let msg = 'Mapped ' + N.length + ' North and ' + S.length + ' South teams.';
-  if (wrong.length) msg += '<br><span class="warn">By latitude, these would switch sides: ' + wrong.map(t => escHtml(t.n) + ' (' + t.side + t.seed + ')').join(', ') + '</span>';
+  if (wrong.length) msg += '<br><span class="warn">Seeded on the wrong side of the split line: ' + wrong.map(t => escHtml(t.n) + ' (' + t.side + t.seed + ')').join(', ') + '</span>';
   if (missing.length) msg += '<br><span class="warn">Not on map (no coordinates or not in list): ' + missing.join(', ') + '</span>';
   status.innerHTML = msg;
 }

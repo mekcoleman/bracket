@@ -61,8 +61,8 @@ select{padding:6px 8px;border:1px solid var(--border);border-radius:6px;font:inh
 <div id="main">
   <div id="split-panel">
     <h2 id="split-title">North/South split</h2>
-    <p>Showing the teams seeded North (N) and South (S) for this class in the bracket sheet. To try a different field,
-      paste 48 qualifiers below, one per line. The 24 northernmost go North.</p>
+    <p>Teams come from the bracket sheet: every school with this class in the bracket column, in seed order (1&ndash;48).
+      The 24 northernmost go North, the rest go South. To try a different field, paste 48 schools below, best seed first.</p>
     <textarea id="split-input" placeholder="Paste 48 school names, one per line"></textarea>
     <div>
       <button onclick="splitPasted()">Split pasted list</button>
@@ -151,8 +151,9 @@ function render() {
 }
 
 // ── NORTH/SOUTH SPLIT VIEW ───────────────────────────────
-// Default: teams whose bracket (col D) is the chosen class and whose seed (col C)
-// starts with N or S. Pasted list: 24 northernmost by latitude go North.
+// Teams: bracket (col D) = chosen class, ordered by seed (col C, a plain number;
+// any old N/S prefix is ignored). Split: the northernmost half by latitude go North.
+// Each side keeps seed order and is renumbered 1, 2, 3...
 let splitOn = false, splitLayer = L.layerGroup().addTo(map);
 const N_COLOR = '#2f6fdf', S_COLOR = '#d4442f';
 
@@ -165,14 +166,25 @@ function onSplitClass() {
   if (!splitOn) { render(); setTimeout(() => map.invalidateSize(), 50); return; }
   layer.clearLayers();
   document.getElementById('split-title').textContent = cls + ' North/South split';
-  const teams = schools.filter(s => s.bracket === cls && /^[NS]\d+$/.test(s.seed))
-    .map(s => ({ ...s, side: s.seed[0], num: parseInt(s.seed.slice(1)) }));
-  if (!teams.length) {
+  const field = schools
+    .map((s, i) => ({ ...s, row: i, seedNum: parseInt(s.seed.replace(/^[NS]/, '')) }))
+    .filter(s => s.bracket === cls && isFinite(s.seedNum))
+    .sort((a, b) => a.seedNum - b.seedNum || a.row - b.row);
+  if (!field.length) {
     drawSplit([], cls);
-    setStatus('<span class="warn">No North/South seeds for ' + cls + ' in the bracket sheet. Paste a list instead.</span>');
+    setStatus('<span class="warn">No ' + cls + ' teams in the bracket sheet yet. Paste a list instead.</span>');
     return;
   }
-  drawSplit(teams, cls);
+  drawSplit(splitByLatitude(field), cls, false,
+    field.length !== 48 ? field.length + ' ' + cls + ' teams in the sheet (a full field is 48).' : '');
+}
+
+// Northernmost half (24 of 48) go North; each side keeps the list order
+function splitByLatitude(list) {
+  const nNorth = Math.ceil(list.length / 2);
+  const north = new Set([...list].sort((a, b) => b.lat - a.lat).slice(0, nNorth).map(t => t.n));
+  let nN = 0, nS = 0;
+  return list.map(t => north.has(t.n) ? { ...t, side: 'N', num: ++nN } : { ...t, side: 'S', num: ++nS });
 }
 
 function findSchool(raw) {
@@ -194,18 +206,14 @@ function splitPasted() {
   });
   if (lines.length !== 48) problems.unshift(lines.length + ' teams pasted — a split bracket has 48');
   if (problems.length) { setStatus('<span class="warn">' + problems.join('<br>') + '</span>'); return; }
-  const byLat = [...picked].sort((a, b) => b.lat - a.lat);
-  const north = new Set(byLat.slice(0, 24).map(t => t.n));
-  let nN = 0, nS = 0;
-  const teams = picked.map(t => north.has(t.n) ? { ...t, side: 'N', num: ++nN } : { ...t, side: 'S', num: ++nS });
-  drawSplit(teams, cls, true);
+  drawSplit(splitByLatitude(picked), cls, true);
 }
 
-function drawSplit(teams, cls, pasted) {
+function drawSplit(teams, cls, pasted, note) {
   splitLayer.clearLayers();
   const N = teams.filter(t => t.side === 'N').sort((a, b) => a.num - b.num);
   const S = teams.filter(t => t.side === 'S').sort((a, b) => a.num - b.num);
-  // Where a pure latitude split would fall for this many North teams
+  // The split is by latitude: the line falls between the Nth and (N+1)th northernmost teams
   const all = [...teams].sort((a, b) => b.lat - a.lat);
   let cutLat = null, flagged = new Set();
   if (N.length && S.length) {
@@ -219,19 +227,20 @@ function drawSplit(teams, cls, pasted) {
       radius: 8, color: bad ? '#f2a900' : '#fff', weight: bad ? 3 : 1.5,
       fillColor: t.side === 'N' ? N_COLOR : S_COLOR, fillOpacity: .95
     }).bindTooltip('<b>' + esc(t.n) + '</b><br>' + (t.side === 'N' ? 'North' : 'South') + ' #' + t.num +
-      (bad ? '<br>Would switch sides by latitude' : ''))
+      (bad ? '<br>Wrong side of the split line' : ''))
       .addTo(splitLayer);
   });
   if (cutLat !== null) {
     L.polyline([[cutLat, -91.6], [cutLat, -87.4]], { color: '#f2a900', weight: 2.5, dashArray: '8 6' })
-      .bindTooltip('Latitude split ≈ ' + cutLat.toFixed(3) + '°N').addTo(splitLayer);
+      .bindTooltip('Split line ≈ ' + cutLat.toFixed(3) + '°N').addTo(splitLayer);
   }
   if (teams.length) map.fitBounds(teams.map(t => [t.lat, t.lng]), { padding: [30, 30] });
   setTimeout(() => map.invalidateSize(), 50);
 
   let msg = (pasted ? 'Pasted list: ' : 'From the bracket sheet: ') + N.length + ' North, ' + S.length + ' South.';
-  if (cutLat !== null) msg += ' Dashed line = latitude split (≈ ' + cutLat.toFixed(3) + '°N).';
-  if (flagged.size) msg += '<br><span class="warn">Orange-ringed teams would switch sides on a pure latitude split.</span>';
+  if (note) msg += '<br><span class="warn">' + note + '</span>';
+  if (cutLat !== null) msg += ' Dashed line = North/South split (≈ ' + cutLat.toFixed(3) + '°N).';
+  if (flagged.size) msg += '<br><span class="warn">' + flagged.size + ' team(s) seeded on the wrong side of the split line (orange ring, red in the list). Check the seeds in the sheet.</span>';
   setStatus(msg);
   const li = t => '<li value="' + t.num + '"' + (flagged.has(t.n) ? ' class="flag"' : '') + '>' + esc(t.n) + '</li>';
   document.getElementById('split-lists').innerHTML = teams.length ?
