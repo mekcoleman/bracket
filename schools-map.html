@@ -22,7 +22,23 @@ h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;colo
 .chip.off{opacity:.35;}
 .chip .dot{width:10px;height:10px;border-radius:50%;}
 #count{font-size:13px;color:var(--muted);}
-#map{flex:1;min-height:420px;}
+#main{flex:1;display:flex;min-height:420px;}
+#map{flex:1;}
+select{padding:6px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:14px;background:#fff;}
+#split-panel{width:300px;border-right:1px solid var(--border);padding:14px;overflow:auto;display:none;font-size:13px;}
+#split-panel.open{display:block;}
+#split-panel h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:var(--brand);margin-bottom:6px;}
+#split-panel p{color:var(--muted);margin-bottom:10px;line-height:1.4;}
+#split-panel textarea{width:100%;height:180px;border:1px solid var(--border);border-radius:6px;padding:8px;font:inherit;font-size:13px;}
+#split-panel button{margin-top:8px;padding:7px 12px;border:0;border-radius:6px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer;}
+#split-panel button.alt{background:#fff;color:var(--brand);border:1px solid var(--brand);}
+#split-status{margin-top:12px;line-height:1.5;}
+#split-status .warn{color:#b3261e;}
+.side-list{margin-top:10px;}
+.side-list h3{font-size:13px;font-weight:700;margin:10px 0 4px;}
+.side-list ol{padding-left:22px;}
+.side-list li.flag{color:#b3261e;font-weight:600;}
+@media (max-width:700px){#main{flex-direction:column;}#split-panel{width:auto;border-right:0;border-bottom:1px solid var(--border);}}
 .pop{display:flex;align-items:center;gap:10px;font-family:'Barlow',sans-serif;}
 .pop img{width:40px;height:40px;object-fit:contain;}
 .pop b{font-size:14px;display:block;}
@@ -35,10 +51,28 @@ h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;colo
 <header>
   <h1>Illinois High School Football Schools</h1>
   <input id="search" type="search" placeholder="Find a school…" oninput="render()">
+  <select id="split-class" onchange="onSplitClass()" title="Show a class's North/South playoff split">
+    <option value="">North/South split: off</option>
+    <option>1A</option><option>2A</option><option>3A</option><option>4A</option><option>5A</option><option>6A</option>
+  </select>
   <div id="classes"></div>
   <div id="count"></div>
 </header>
-<div id="map"></div>
+<div id="main">
+  <div id="split-panel">
+    <h2 id="split-title">North/South split</h2>
+    <p>Showing the teams seeded North (N) and South (S) for this class in the bracket sheet. To try a different field,
+      paste 48 qualifiers below, one per line. The 24 northernmost go North.</p>
+    <textarea id="split-input" placeholder="Paste 48 school names, one per line"></textarea>
+    <div>
+      <button onclick="splitPasted()">Split pasted list</button>
+      <button class="alt" onclick="onSplitClass()">Back to bracket sheet</button>
+    </div>
+    <div id="split-status"></div>
+    <div class="side-list" id="split-lists"></div>
+  </div>
+  <div id="map"></div>
+</div>
 <div id="msg">Loading schools…</div>
 
 <script>
@@ -52,8 +86,11 @@ const CLASS_COLORS = {
 let schools = [], hidden = new Set(), layer;
 
 const map = L.map('map').setView([40.0, -89.2], 7);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 18
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom: 18,
+  // Page sets no-referrer for logo images; OSM tiles need a referrer
+  referrerPolicy: 'strict-origin-when-cross-origin'
 }).addTo(map);
 layer = L.layerGroup().addTo(map);
 
@@ -69,7 +106,7 @@ async function load() {
     schools = all.map(c => {
       const cls = (val(c[6]) || val(c[3])).toUpperCase();
       return { n: val(c[0]), l: val(c[1]), lat: parseFloat(val(c[4])), lng: parseFloat(val(c[5])),
-               c: CLASS_COLORS[cls] ? cls : '?' };
+               c: CLASS_COLORS[cls] ? cls : '?', seed: val(c[2]).toUpperCase(), bracket: val(c[3]).toUpperCase() };
     });
     const noCoords = schools.filter(s => !isFinite(s.lat) || !isFinite(s.lng));
     schools = schools.filter(s => isFinite(s.lat) && isFinite(s.lng));
@@ -98,6 +135,7 @@ function toggle(c) {
 }
 
 function render() {
+  if (splitOn) return;
   const q = document.getElementById('search').value.trim().toLowerCase();
   layer.clearLayers();
   const shown = schools.filter(s => !hidden.has(s.c) && (!q || s.n.toLowerCase().includes(q)));
@@ -111,6 +149,97 @@ function render() {
   document.getElementById('count').textContent = shown.length + ' of ' + schools.length + ' schools';
   if (q && shown.length && shown.length <= 10) map.fitBounds(shown.map(s => [s.lat, s.lng]), { padding: [40, 40], maxZoom: 11 });
 }
+
+// ── NORTH/SOUTH SPLIT VIEW ───────────────────────────────
+// Default: teams whose bracket (col D) is the chosen class and whose seed (col C)
+// starts with N or S. Pasted list: 24 northernmost by latitude go North.
+let splitOn = false, splitLayer = L.layerGroup().addTo(map);
+const N_COLOR = '#2f6fdf', S_COLOR = '#d4442f';
+
+function onSplitClass() {
+  const cls = document.getElementById('split-class').value;
+  splitOn = !!cls;
+  document.getElementById('split-panel').classList.toggle('open', splitOn);
+  document.getElementById('classes').style.display = splitOn ? 'none' : '';
+  splitLayer.clearLayers();
+  if (!splitOn) { render(); setTimeout(() => map.invalidateSize(), 50); return; }
+  layer.clearLayers();
+  document.getElementById('split-title').textContent = cls + ' North/South split';
+  const teams = schools.filter(s => s.bracket === cls && /^[NS]\d+$/.test(s.seed))
+    .map(s => ({ ...s, side: s.seed[0], num: parseInt(s.seed.slice(1)) }));
+  if (!teams.length) {
+    drawSplit([], cls);
+    setStatus('<span class="warn">No North/South seeds for ' + cls + ' in the bracket sheet. Paste a list instead.</span>');
+    return;
+  }
+  drawSplit(teams, cls);
+}
+
+function findSchool(raw) {
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const r = norm(raw);
+  return schools.find(s => norm(s.n) === r) || null;
+}
+
+function splitPasted() {
+  const cls = document.getElementById('split-class').value;
+  const lines = document.getElementById('split-input').value.split('\n')
+    .map(l => l.replace(/^\s*\d+[.)]?\s*/, '').trim()).filter(Boolean);
+  const problems = [], picked = [], seen = new Set();
+  lines.forEach((raw, i) => {
+    const s = findSchool(raw);
+    if (!s) problems.push('Line ' + (i + 1) + ': “' + esc(raw) + '” not found');
+    else if (seen.has(s.n)) problems.push(esc(s.n) + ' is listed twice');
+    else { seen.add(s.n); picked.push({ ...s, order: i }); }
+  });
+  if (lines.length !== 48) problems.unshift(lines.length + ' teams pasted — a split bracket has 48');
+  if (problems.length) { setStatus('<span class="warn">' + problems.join('<br>') + '</span>'); return; }
+  const byLat = [...picked].sort((a, b) => b.lat - a.lat);
+  const north = new Set(byLat.slice(0, 24).map(t => t.n));
+  let nN = 0, nS = 0;
+  const teams = picked.map(t => north.has(t.n) ? { ...t, side: 'N', num: ++nN } : { ...t, side: 'S', num: ++nS });
+  drawSplit(teams, cls, true);
+}
+
+function drawSplit(teams, cls, pasted) {
+  splitLayer.clearLayers();
+  const N = teams.filter(t => t.side === 'N').sort((a, b) => a.num - b.num);
+  const S = teams.filter(t => t.side === 'S').sort((a, b) => a.num - b.num);
+  // Where a pure latitude split would fall for this many North teams
+  const all = [...teams].sort((a, b) => b.lat - a.lat);
+  let cutLat = null, flagged = new Set();
+  if (N.length && S.length) {
+    cutLat = (all[N.length - 1].lat + all[N.length].lat) / 2;
+    N.filter(t => t.lat < cutLat).forEach(t => flagged.add(t.n));
+    S.filter(t => t.lat > cutLat).forEach(t => flagged.add(t.n));
+  }
+  teams.forEach(t => {
+    const bad = flagged.has(t.n);
+    L.circleMarker([t.lat, t.lng], {
+      radius: 8, color: bad ? '#f2a900' : '#fff', weight: bad ? 3 : 1.5,
+      fillColor: t.side === 'N' ? N_COLOR : S_COLOR, fillOpacity: .95
+    }).bindTooltip('<b>' + esc(t.n) + '</b><br>' + (t.side === 'N' ? 'North' : 'South') + ' #' + t.num +
+      (bad ? '<br>Would switch sides by latitude' : ''))
+      .addTo(splitLayer);
+  });
+  if (cutLat !== null) {
+    L.polyline([[cutLat, -91.6], [cutLat, -87.4]], { color: '#f2a900', weight: 2.5, dashArray: '8 6' })
+      .bindTooltip('Latitude split ≈ ' + cutLat.toFixed(3) + '°N').addTo(splitLayer);
+  }
+  if (teams.length) map.fitBounds(teams.map(t => [t.lat, t.lng]), { padding: [30, 30] });
+  setTimeout(() => map.invalidateSize(), 50);
+
+  let msg = (pasted ? 'Pasted list: ' : 'From the bracket sheet: ') + N.length + ' North, ' + S.length + ' South.';
+  if (cutLat !== null) msg += ' Dashed line = latitude split (≈ ' + cutLat.toFixed(3) + '°N).';
+  if (flagged.size) msg += '<br><span class="warn">Orange-ringed teams would switch sides on a pure latitude split.</span>';
+  setStatus(msg);
+  const li = t => '<li value="' + t.num + '"' + (flagged.has(t.n) ? ' class="flag"' : '') + '>' + esc(t.n) + '</li>';
+  document.getElementById('split-lists').innerHTML = teams.length ?
+    '<h3 style="color:' + N_COLOR + '">North</h3><ol>' + N.map(li).join('') + '</ol>' +
+    '<h3 style="color:' + S_COLOR + '">South</h3><ol>' + S.map(li).join('') + '</ol>' : '';
+}
+
+function setStatus(h) { document.getElementById('split-status').innerHTML = h; }
 
 load();
 </script>
