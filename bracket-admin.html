@@ -285,9 +285,24 @@ body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-
 .geo-card h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;letter-spacing:.5px;margin-bottom:6px;}
 .geo-card p{color:var(--text-muted);font-size:13px;margin-bottom:12px;}
 .geo-cols{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;}
-.geo-cols textarea{width:100%;height:420px;background:var(--bg);color:var(--text);border:1px solid var(--border);
+.geo-cols textarea{width:100%;height:120px;background:var(--bg);color:var(--text);border:1px solid var(--border);
   border-radius:var(--radius);padding:10px;font-family:inherit;font-size:13px;line-height:1.5;resize:vertical;}
 #geo-map{height:420px;border-radius:var(--radius);border:1px solid var(--border);background:#1a1f2b;}
+.geo-pick{height:170px;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:4px;}
+.geo-item{padding:4px 8px;font-size:13px;border-radius:4px;cursor:pointer;}
+.geo-item:hover{background:var(--bg3);}
+.geo-item.done{color:var(--text-muted);cursor:default;}
+.geo-item .warn,.geo-empty{color:var(--text-muted);font-size:12px;}
+.geo-empty{padding:6px 8px;}
+.geo-qhead{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin:10px 0 4px;}
+.geo-qhead a{color:var(--accent);cursor:pointer;font-weight:500;}
+.geo-q{list-style:none;height:220px;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:4px;}
+.geo-q li{display:flex;align-items:center;gap:6px;padding:3px 6px;font-size:13px;}
+.geo-q li:hover{background:var(--bg3);}
+.geo-rank{width:22px;color:var(--accent);font-weight:700;text-align:right;}
+.geo-name{flex:1;}
+.geo-q button{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:12px;}
+.geo-q button:hover{color:var(--text);border-color:var(--text-muted);}
 #geo-status{font-size:13px;margin-top:10px;line-height:1.5;}
 #geo-status .warn{color:var(--danger);}
 #geo-status .ok{color:var(--success);}
@@ -761,7 +776,7 @@ function renderSeedsStep() {
       seedGrid('N', 24, 8) +
       '<div class="side-header south" style="margin-top:28px;">South Side &mdash; Seeds 1&ndash;24</div>' +
       seedGrid('S', 24, 8);
-    setTimeout(initGeoMap, 0);
+    setTimeout(() => { initGeoMap(); geoRenderQ(); }, 0);
   } else {
     const count = {s8:8,s16:16,s32:32,s64:64,'48single':48}[t] || 16;
     const byeCount = t === '48single' ? 16 : 0;
@@ -800,30 +815,116 @@ function seedRow(side, seed, isBye) {
 // paste teams best-first and the seeds come out in that order.
 let geoMap = null, geoLayer = null;
 
+let GEO_Q = [];   // picked qualifiers, school names in rank order (1 = best)
+
 function geoSplitPanel() {
-  const saved = document.getElementById('geo-input')?.value || '';
+  const classes = ['1A','2A','3A','4A','5A','6A','7A','8A'];
   return '<div class="geo-card">' +
-    '<h3>&#128506; Split North/South by Location</h3>' +
-    '<p>Paste the 48 qualifiers, one per line, best seed first. The 24 northernmost schools (by latitude) go North; ' +
-    'the rest go South. Each side keeps your order, so seeds 1&ndash;24 follow the list. ' +
-    'Or pick a class and click <b>Load Class from Sheet</b> to pull its seeds (1&ndash;48) from the bracket sheet. ' +
-    '<b>Map current seeds</b> checks teams you already entered.</p>' +
+    '<h3>&#128506; Pick Qualifiers &amp; Split North/South</h3>' +
+    '<p>Pick the 48 qualifiers from the school list, best seed first (use &uarr; &darr; to reorder). ' +
+    'Split puts the 24 northernmost schools (by latitude) on the North side and the rest on the South side. ' +
+    'Each side keeps your order, so seeds 1&ndash;24 follow the list.</p>' +
     '<div class="geo-cols">' +
-      '<div><textarea id="geo-input" placeholder="Lena-Winslow\nCamp Point (Central)\n…">' + escHtml(saved) + '</textarea></div>' +
+      '<div>' +
+        '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+          '<select id="geo-class" onchange="geoRenderPicker()" style="width:auto;padding:6px 8px;">' +
+            '<option value="">All classes</option>' + classes.map(c => '<option>' + c + '</option>').join('') + '</select>' +
+          '<input id="geo-search" type="text" placeholder="Search schools…" oninput="geoRenderPicker()" style="flex:1;padding:6px 8px;">' +
+        '</div>' +
+        '<div id="geo-pick" class="geo-pick"></div>' +
+        '<div class="geo-qhead"><span id="geo-count">Qualifiers (0/48)</span>' +
+          '<a onclick="geoClear()">Clear</a></div>' +
+        '<ol id="geo-q" class="geo-q"></ol>' +
+        '<details style="margin-top:8px;"><summary style="cursor:pointer;font-size:13px;color:var(--text-muted);">Paste a list instead</summary>' +
+          '<textarea id="geo-input" placeholder="One school per line, best first" style="height:120px;margin-top:6px;"></textarea>' +
+          '<button class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="geoAddPasted()">Add to list</button>' +
+        '</details>' +
+      '</div>' +
       '<div><div id="geo-map"></div>' +
-        '<div class="geo-legend"><span><span class="geo-dot" style="background:#5b9cf6"></span>North</span>' +
+        '<div class="geo-legend"><span><span class="geo-dot" style="background:#9aa5bd"></span>Picked</span>' +
+        '<span><span class="geo-dot" style="background:#5b9cf6"></span>North</span>' +
         '<span><span class="geo-dot" style="background:#e06c5b"></span>South</span>' +
         '<span>Dashed line = split</span></div></div>' +
     '</div>' +
     '<div class="action-row" style="margin-top:12px;">' +
-      '<select id="geo-class" style="width:auto;padding:6px 10px;">' +
-        ['1A','2A','3A','4A','5A','6A'].map(c => '<option>' + c + '</option>').join('') + '</select>' +
-      '<button class="btn btn-secondary btn-sm" onclick="geoLoadFromSheet()">Load Class from Sheet</button>' +
       '<button class="btn btn-accent btn-sm" onclick="geoSplit()">Split &amp; Fill Seeds</button>' +
       '<button class="btn btn-secondary btn-sm" onclick="geoMapCurrent()">Map Current Seeds</button>' +
     '</div>' +
     '<div id="geo-status"></div>' +
   '</div>';
+}
+
+// School list filtered by class (sheet column G is reference only) and search
+function geoRenderPicker() {
+  const box = document.getElementById('geo-pick');
+  if (!box) return;
+  if (!SCHOOLS.length) { box.innerHTML = '<div class="geo-empty">Loading schools…</div>'; setTimeout(geoRenderPicker, 500); return; }
+  const cls = document.getElementById('geo-class').value;
+  const q = document.getElementById('geo-search').value.trim().toLowerCase();
+  const picked = new Set(GEO_Q);
+  const list = SCHOOLS.filter(s => (!cls || (s.c || s.t).toUpperCase() === cls) && (!q || s.n.toLowerCase().includes(q)));
+  box.innerHTML = list.length ? list.map(s => {
+    const i = SCHOOLS.indexOf(s);
+    return picked.has(s.n)
+      ? '<div class="geo-item done">&#10003; ' + escHtml(s.n) + '</div>'
+      : '<div class="geo-item" onclick="geoAdd(' + i + ')">+ ' + escHtml(s.n) + (geoHasCoords(s) ? '' : ' <span class="warn">(no location)</span>') + '</div>';
+  }).join('') : '<div class="geo-empty">No schools match.</div>';
+}
+
+function geoRenderQ() {
+  const ol = document.getElementById('geo-q');
+  if (!ol) return;
+  document.getElementById('geo-count').textContent = 'Qualifiers (' + GEO_Q.length + '/48)';
+  document.getElementById('geo-count').style.color = GEO_Q.length === 48 ? 'var(--success)' : '';
+  ol.innerHTML = GEO_Q.map((n, i) =>
+    '<li><span class="geo-rank">' + (i+1) + '</span><span class="geo-name">' + escHtml(n) + '</span>' +
+    '<button title="Move up" onclick="geoMove(' + i + ',-1)">&uarr;</button>' +
+    '<button title="Move down" onclick="geoMove(' + i + ',1)">&darr;</button>' +
+    '<button title="Remove" onclick="geoRemove(' + i + ')">&times;</button></li>').join('');
+  geoRenderPicker();
+  geoPreview();
+}
+
+function geoAdd(i) {
+  const s = SCHOOLS[i];
+  if (!s || GEO_Q.includes(s.n)) return;
+  if (GEO_Q.length >= 48) { document.getElementById('geo-status').innerHTML = '<span class="warn">Already 48 teams — remove one first.</span>'; return; }
+  GEO_Q.push(s.n); geoRenderQ();
+}
+function geoMove(i, d) {
+  const j = i + d; if (j < 0 || j >= GEO_Q.length) return;
+  [GEO_Q[i], GEO_Q[j]] = [GEO_Q[j], GEO_Q[i]]; geoRenderQ();
+}
+function geoRemove(i) { GEO_Q.splice(i, 1); geoRenderQ(); }
+function geoClear() { GEO_Q = []; geoRenderQ(); }
+
+function geoAddPasted() {
+  const lines = document.getElementById('geo-input').value.split('\n').map(l => l.replace(/^\s*\d+[.)]?\s*/, '').trim()).filter(Boolean);
+  const bad = [];
+  lines.forEach(raw => {
+    const s = geoFind(raw);
+    if (!s) bad.push(escHtml(raw));
+    else if (!GEO_Q.includes(s.n) && GEO_Q.length < 48) GEO_Q.push(s.n);
+  });
+  document.getElementById('geo-input').value = '';
+  geoRenderQ();
+  document.getElementById('geo-status').innerHTML = bad.length
+    ? '<span class="warn">Not found in the school list: ' + bad.join(', ') + '</span>' : '';
+}
+
+// Picked teams in gray before the split
+function geoPreview() {
+  if (!geoMap) return;
+  geoLayer.clearLayers();
+  const pts = [];
+  GEO_Q.forEach((n, i) => {
+    const s = geoFind(n);
+    if (!geoHasCoords(s)) return;
+    L.circleMarker([s.lat, s.lng], { radius: 6, color: '#fff', weight: 1, fillColor: '#9aa5bd', fillOpacity: .9 })
+      .bindTooltip('<b>' + escHtml(s.n) + '</b><br>#' + (i+1)).addTo(geoLayer);
+    pts.push([s.lat, s.lng]);
+  });
+  if (pts.length) geoMap.fitBounds(pts, { padding: [24, 24], maxZoom: 9 });
 }
 
 function escHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -858,7 +959,7 @@ function geoHasCoords(s) { return s && isFinite(s.lat) && isFinite(s.lng); }
 function geoSplit() {
   const status = document.getElementById('geo-status');
   if (!SCHOOLS.length) { status.innerHTML = '<span class="warn">School list is still loading — try again in a second.</span>'; return; }
-  const lines = document.getElementById('geo-input').value.split('\n').map(l => l.replace(/^\s*\d+[.)]?\s*/, '').trim()).filter(Boolean);
+  const lines = GEO_Q.slice();
   const problems = [], teams = [], seen = new Set();
   lines.forEach((raw, i) => {
     const s = geoFind(raw);
@@ -867,7 +968,7 @@ function geoSplit() {
     else if (seen.has(s.n)) problems.push(escHtml(s.n) + ' is listed twice');
     else { seen.add(s.n); teams.push({ ...s, order: i }); }
   });
-  if (lines.length !== 48) problems.unshift('Found ' + lines.length + ' teams — a split bracket needs 48');
+  if (lines.length !== 48) problems.unshift(lines.length + ' qualifiers picked — a split bracket needs 48');
   if (problems.length) {
     status.innerHTML = '<span class="warn">Fix these before splitting:</span><br>' + problems.join('<br>');
     return;
@@ -882,21 +983,6 @@ function geoSplit() {
   geoDraw(N.map((t, i) => ({ ...t, side: 'N', seed: i+1 })), S.map((t, i) => ({ ...t, side: 'S', seed: i+1 })), cutLat);
   status.innerHTML = '<span class="ok">Split done: 24 North, 24 South. Split line ≈ ' + cutLat.toFixed(3) + '°N. Southernmost North team: ' +
     escHtml(byLat[23].n) + '. Northernmost South team: ' + escHtml(byLat[24].n) + '.</span>';
-}
-
-// Fill the list from the sheet: bracket column (D) = class, ordered by seed column (C).
-// Seeds are plain numbers 1-48; an old N/S prefix is ignored.
-function geoLoadFromSheet() {
-  const cls = document.getElementById('geo-class').value;
-  const status = document.getElementById('geo-status');
-  if (!SCHOOLS.length) { status.innerHTML = '<span class="warn">School list is still loading \u2014 try again in a second.</span>'; return; }
-  const field = SCHOOLS.map((s, i) => ({ ...s, row: i, seedNum: parseInt(String(s.s).replace(/^[NS]/i, '')) }))
-    .filter(s => s.t.toUpperCase() === cls && isFinite(s.seedNum))
-    .sort((a, b) => a.seedNum - b.seedNum || a.row - b.row);
-  if (!field.length) { status.innerHTML = '<span class="warn">No ' + cls + ' teams with seeds in the sheet.</span>'; return; }
-  document.getElementById('geo-input').value = field.map(s => s.n).join('\n');
-  if (field.length === 48) geoSplit();
-  else status.innerHTML = '<span class="warn">Loaded ' + field.length + ' ' + cls + ' teams from the sheet \u2014 a split bracket needs 48.</span>';
 }
 
 function geoFill(id, s) {
