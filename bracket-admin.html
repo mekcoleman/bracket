@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
 <title>Bracket Builder – Admin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -277,6 +279,21 @@ body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--text);min-
   .topbar{padding:0 16px;}
   .seed-row{grid-template-columns:36px 40px 36px 1fr;}
 }
+
+/* GEO SPLIT */
+.geo-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:28px;}
+.geo-card h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;letter-spacing:.5px;margin-bottom:6px;}
+.geo-card p{color:var(--text-muted);font-size:13px;margin-bottom:12px;}
+.geo-cols{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:16px;}
+.geo-cols textarea{width:100%;height:420px;background:var(--bg);color:var(--text);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px;font-family:inherit;font-size:13px;line-height:1.5;resize:vertical;}
+#geo-map{height:420px;border-radius:var(--radius);border:1px solid var(--border);background:#1a1f2b;}
+#geo-status{font-size:13px;margin-top:10px;line-height:1.5;}
+#geo-status .warn{color:var(--danger);}
+#geo-status .ok{color:var(--success);}
+.geo-legend{display:flex;gap:16px;font-size:12px;color:var(--text-muted);margin-top:8px;}
+.geo-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+@media (max-width:800px){.geo-cols{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -611,14 +628,14 @@ const GH_REPO  = "mekcoleman/bracket";
 
 // ── SCHOOLS DB — loaded live from Google Sheet ──────────────
 // Sheet: https://docs.google.com/spreadsheets/d/1Ol5Mz84OZ8kgBGANccwA1exVC9rGYqLHODaSJ1lfbfI
-// Tab: schools.csv  Cols: A=school_name B=logo_url C=seed D=brackets
+// Tab: schools.csv  Cols: A=school_name B=logo_url C=seed D=brackets E=latitude F=longitude G=class (optional)
 const SCHOOLS_SHEET = '1Ol5Mz84OZ8kgBGANccwA1exVC9rGYqLHODaSJ1lfbfI';
-let SCHOOLS = [];   // {n, l, s, t} — populated after login
+let SCHOOLS = [];   // {n, l, s, t, lat, lng, c} — populated after login
 
 async function loadSchools() {
   // headers=0 tells gviz not to auto-detect headers — avoids a known quirk
   // where the first data row (Abingdon) comes back with null values
-  const url = `https://docs.google.com/spreadsheets/d/${SCHOOLS_SHEET}/gviz/tq?tqx=out:json&sheet=schools.csv&range=A:D&headers=0`;
+  const url = `https://docs.google.com/spreadsheets/d/${SCHOOLS_SHEET}/gviz/tq?tqx=out:json&sheet=schools.csv&range=A:G&headers=0`;
   try {
     const text = await fetch(url).then(r => r.text());
     const json = JSON.parse(text.substring(text.indexOf('(') + 1, text.lastIndexOf(')')));
@@ -630,6 +647,9 @@ async function loadSchools() {
         l: (row.c[1]?.v ?? row.c[1]?.f ?? '').toString().trim(),
         s: (row.c[2]?.v ?? row.c[2]?.f ?? '').toString().trim(),
         t: (row.c[3]?.v ?? row.c[3]?.f ?? '').toString().trim(),
+        lat: parseFloat(row.c[4]?.v ?? row.c[4]?.f),
+        lng: parseFloat(row.c[5]?.v ?? row.c[5]?.f),
+        c: (row.c[6]?.v ?? row.c[6]?.f ?? '').toString().trim(),
       }))
       .filter(s => s.n && s.n !== 'school_name');
     console.log(`Schools loaded: ${SCHOOLS.length}`);
@@ -709,6 +729,7 @@ function goStep(n) {
   document.querySelectorAll('.step-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('panel-' + n).classList.add('active');
   document.getElementById('tab-' + n).classList.add('active');
+  if (n === 2 && geoMap) setTimeout(() => geoMap.invalidateSize(), 50);
 }
 
 // ── SETUP ─────────────────────────────────────────────────
@@ -735,10 +756,12 @@ function renderSeedsStep() {
   const wrap = document.getElementById('seeds-wrap');
   if (t === '48split') {
     wrap.innerHTML =
+      geoSplitPanel() +
       '<div class="side-header north">North Side &mdash; Seeds 1&ndash;24</div>' +
       seedGrid('N', 24, 8) +
       '<div class="side-header south" style="margin-top:28px;">South Side &mdash; Seeds 1&ndash;24</div>' +
       seedGrid('S', 24, 8);
+    setTimeout(initGeoMap, 0);
   } else {
     const count = {s8:8,s16:16,s32:32,s64:64,'48single':48}[t] || 16;
     const byeCount = t === '48single' ? 16 : 0;
@@ -769,6 +792,144 @@ function seedRow(side, seed, isBye) {
     '<input type="text" class="logo-url-input" id="lu-' + id + '" placeholder="Logo URL (optional)"' +
     ' oninput="luInput(\'' + id + '\')">' +
     '</div>';
+}
+
+// ── GEO SPLIT (48split) ────────────────────────────────────
+// Splits 48 qualifiers into North/South by latitude: the 24 northernmost
+// go North, the other 24 go South. Each side keeps the pasted order, so
+// paste teams best-first and the seeds come out in that order.
+let geoMap = null, geoLayer = null;
+
+function geoSplitPanel() {
+  const saved = document.getElementById('geo-input')?.value || '';
+  return '<div class="geo-card">' +
+    '<h3>&#128506; Split North/South by Location</h3>' +
+    '<p>Paste the 48 qualifiers, one per line, best seed first. The 24 northernmost schools (by latitude) go North; ' +
+    'the rest go South. Each side keeps your order, so seeds 1&ndash;24 follow the list. ' +
+    'Or use <b>Map current seeds</b> to check teams you already entered.</p>' +
+    '<div class="geo-cols">' +
+      '<div><textarea id="geo-input" placeholder="Lena-Winslow\nCamp Point (Central)\n…">' + escHtml(saved) + '</textarea></div>' +
+      '<div><div id="geo-map"></div>' +
+        '<div class="geo-legend"><span><span class="geo-dot" style="background:#5b9cf6"></span>North</span>' +
+        '<span><span class="geo-dot" style="background:#e06c5b"></span>South</span>' +
+        '<span>Dashed line = split</span></div></div>' +
+    '</div>' +
+    '<div class="action-row" style="margin-top:12px;">' +
+      '<button class="btn btn-accent btn-sm" onclick="geoSplit()">Split &amp; Fill Seeds</button>' +
+      '<button class="btn btn-secondary btn-sm" onclick="geoMapCurrent()">Map Current Seeds</button>' +
+    '</div>' +
+    '<div id="geo-status"></div>' +
+  '</div>';
+}
+
+function escHtml(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function initGeoMap() {
+  const el = document.getElementById('geo-map');
+  if (!el || typeof L === 'undefined') return;
+  if (geoMap) { geoMap.remove(); geoMap = null; }
+  geoMap = L.map(el, { scrollWheelZoom: false }).setView([40.0, -89.2], 6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 18
+  }).addTo(geoMap);
+  geoLayer = L.layerGroup().addTo(geoMap);
+}
+
+// Find a school in the sheet: exact name first, then the poll parser's fuzzy match
+function geoFind(name) {
+  const n = name.trim().toLowerCase();
+  let s = SCHOOLS.find(x => x.n.toLowerCase() === n);
+  if (!s) {
+    const m = matchSchoolToDb(name);
+    s = SCHOOLS.find(x => x.n === m.name);
+  }
+  return s || null;
+}
+
+function geoHasCoords(s) { return s && isFinite(s.lat) && isFinite(s.lng); }
+
+function geoSplit() {
+  const status = document.getElementById('geo-status');
+  if (!SCHOOLS.length) { status.innerHTML = '<span class="warn">School list is still loading — try again in a second.</span>'; return; }
+  const lines = document.getElementById('geo-input').value.split('\n').map(l => l.replace(/^\s*\d+[.)]?\s*/, '').trim()).filter(Boolean);
+  const problems = [], teams = [], seen = new Set();
+  lines.forEach((raw, i) => {
+    const s = geoFind(raw);
+    if (!s) problems.push('Line ' + (i+1) + ': “' + escHtml(raw) + '” isn’t in the school list');
+    else if (!geoHasCoords(s)) problems.push(escHtml(s.n) + ' has no latitude/longitude in the sheet');
+    else if (seen.has(s.n)) problems.push(escHtml(s.n) + ' is listed twice');
+    else { seen.add(s.n); teams.push({ ...s, order: i }); }
+  });
+  if (lines.length !== 48) problems.unshift('Found ' + lines.length + ' teams — a split bracket needs 48');
+  if (problems.length) {
+    status.innerHTML = '<span class="warn">Fix these before splitting:</span><br>' + problems.join('<br>');
+    return;
+  }
+  const byLat = [...teams].sort((a, b) => b.lat - a.lat);
+  const north = new Set(byLat.slice(0, 24).map(t => t.n));
+  const cutLat = (byLat[23].lat + byLat[24].lat) / 2;
+  const N = teams.filter(t => north.has(t.n)).sort((a, b) => a.order - b.order);
+  const S = teams.filter(t => !north.has(t.n)).sort((a, b) => a.order - b.order);
+  N.forEach((t, i) => geoFill('N-' + (i+1), t));
+  S.forEach((t, i) => geoFill('S-' + (i+1), t));
+  geoDraw(N.map((t, i) => ({ ...t, side: 'N', seed: i+1 })), S.map((t, i) => ({ ...t, side: 'S', seed: i+1 })), cutLat);
+  status.innerHTML = '<span class="ok">Split done: 24 North, 24 South. Split line ≈ ' + cutLat.toFixed(3) + '°N. Southernmost North team: ' +
+    escHtml(byLat[23].n) + '. Northernmost South team: ' + escHtml(byLat[24].n) + '.</span>';
+}
+
+function geoFill(id, s) {
+  const tn = document.getElementById('tn-' + id), lu = document.getElementById('lu-' + id);
+  if (!tn || !lu) return;
+  tn.value = s.n; lu.value = s.l || ''; setLogo(id, s.l || '');
+}
+
+// Plot whatever is currently typed into the North/South seed boxes
+function geoMapCurrent() {
+  const status = document.getElementById('geo-status');
+  const missing = [];
+  const pick = side => getSeeds(side).filter(t => t.name).map(t => {
+    const s = geoFind(t.name);
+    if (!geoHasCoords(s)) { missing.push(escHtml(t.name)); return null; }
+    return { ...s, side, seed: t.seed };
+  }).filter(Boolean);
+  const N = pick('N'), S = pick('S');
+  // Flag teams that sit on the "wrong" side of the latitude split
+  const all = [...N, ...S].sort((a, b) => b.lat - a.lat);
+  let cutLat = null, wrong = [];
+  if (all.length >= 2) {
+    const k = N.length;
+    if (k > 0 && k < all.length) {
+      cutLat = (all[k-1].lat + all[k].lat) / 2;
+      wrong = [...N.filter(t => t.lat < cutLat), ...S.filter(t => t.lat > cutLat)];
+    }
+  }
+  geoDraw(N, S, cutLat, new Set(wrong.map(t => t.n)));
+  let msg = 'Mapped ' + N.length + ' North and ' + S.length + ' South teams.';
+  if (wrong.length) msg += '<br><span class="warn">By latitude, these would switch sides: ' + wrong.map(t => escHtml(t.n) + ' (' + t.side + t.seed + ')').join(', ') + '</span>';
+  if (missing.length) msg += '<br><span class="warn">Not on map (no coordinates or not in list): ' + missing.join(', ') + '</span>';
+  status.innerHTML = msg;
+}
+
+function geoDraw(N, S, cutLat, flagged) {
+  if (!geoMap) initGeoMap();
+  if (!geoMap) return;
+  geoLayer.clearLayers();
+  const pts = [];
+  [...N, ...S].forEach(t => {
+    const color = t.side === 'N' ? '#5b9cf6' : '#e06c5b';
+    const bad = flagged && flagged.has(t.n);
+    L.circleMarker([t.lat, t.lng], {
+      radius: 7, color: bad ? '#e8a020' : '#fff', weight: bad ? 3 : 1, fillColor: color, fillOpacity: .95
+    }).bindTooltip('<b>' + escHtml(t.n) + '</b><br>' + (t.side === 'N' ? 'North' : 'South') + ' #' + t.seed)
+      .addTo(geoLayer);
+    pts.push([t.lat, t.lng]);
+  });
+  if (cutLat !== null && cutLat !== undefined) {
+    L.polyline([[cutLat, -91.6], [cutLat, -87.4]], { color: '#e8a020', weight: 2, dashArray: '6 6' })
+      .bindTooltip('Split ≈ ' + cutLat.toFixed(3) + '°N').addTo(geoLayer);
+  }
+  if (pts.length) geoMap.fitBounds(pts, { padding: [24, 24] });
+  setTimeout(() => geoMap.invalidateSize(), 50);
 }
 
 // ── AUTOCOMPLETE ───────────────────────────────────────────

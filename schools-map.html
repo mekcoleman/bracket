@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Illinois High School Football – School Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--brand:#162b75;--accent:#e8a020;--border:#d9dde7;--muted:#5d6780;}
+html,body{height:100%;}
+body{font-family:'Barlow',sans-serif;color:#1b2233;display:flex;flex-direction:column;}
+header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:var(--brand);margin-right:auto;}
+#search{padding:7px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:14px;width:220px;}
+#classes{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border);border-radius:14px;
+  font-size:13px;font-weight:600;cursor:pointer;user-select:none;background:#fff;}
+.chip.off{opacity:.35;}
+.chip .dot{width:10px;height:10px;border-radius:50%;}
+#count{font-size:13px;color:var(--muted);}
+#map{flex:1;min-height:420px;}
+.pop{display:flex;align-items:center;gap:10px;font-family:'Barlow',sans-serif;}
+.pop img{width:40px;height:40px;object-fit:contain;}
+.pop b{font-size:14px;display:block;}
+.pop span{font-size:12px;color:var(--muted);}
+#msg{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid var(--border);
+  border-radius:6px;padding:8px 14px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+</style>
+</head>
+<body>
+<header>
+  <h1>Illinois High School Football Schools</h1>
+  <input id="search" type="search" placeholder="Find a school…" oninput="render()">
+  <div id="classes"></div>
+  <div id="count"></div>
+</header>
+<div id="map"></div>
+<div id="msg">Loading schools…</div>
+
+<script>
+// Same Google Sheet the bracket builder uses.
+// Tab: schools.csv  Cols: A=school_name B=logo_url C=seed D=bracket E=latitude F=longitude G=class (optional)
+const SCHOOLS_SHEET = '1Ol5Mz84OZ8kgBGANccwA1exVC9rGYqLHODaSJ1lfbfI';
+const CLASS_COLORS = {
+  '1A':'#1b9e77','2A':'#d95f02','3A':'#7570b3','4A':'#e7298a',
+  '5A':'#66a61e','6A':'#e6ab02','7A':'#a6761d','8A':'#162b75','?':'#999999'
+};
+let schools = [], hidden = new Set(), layer;
+
+const map = L.map('map').setView([40.0, -89.2], 7);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 18
+}).addTo(map);
+layer = L.layerGroup().addTo(map);
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const val = c => (c ? (c.v ?? c.f ?? '') : '').toString().trim();
+
+async function load() {
+  const url = `https://docs.google.com/spreadsheets/d/${SCHOOLS_SHEET}/gviz/tq?tqx=out:json&sheet=schools.csv&range=A:G&headers=0`;
+  try {
+    const text = await fetch(url).then(r => r.text());
+    const json = JSON.parse(text.substring(text.indexOf('(') + 1, text.lastIndexOf(')')));
+    const all = (json.table.rows || []).map(r => r.c || []).filter(c => val(c[0]) && val(c[0]) !== 'school_name');
+    schools = all.map(c => {
+      const cls = (val(c[6]) || val(c[3])).toUpperCase();
+      return { n: val(c[0]), l: val(c[1]), lat: parseFloat(val(c[4])), lng: parseFloat(val(c[5])),
+               c: CLASS_COLORS[cls] ? cls : '?' };
+    });
+    const noCoords = schools.filter(s => !isFinite(s.lat) || !isFinite(s.lng));
+    schools = schools.filter(s => isFinite(s.lat) && isFinite(s.lng));
+    document.getElementById('msg').style.display = noCoords.length ? 'block' : 'none';
+    if (noCoords.length) document.getElementById('msg').textContent =
+      noCoords.length + ' school(s) missing coordinates: ' + noCoords.map(s => s.n).join(', ');
+    buildChips();
+    render();
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Could not load the school list.';
+    console.error(e);
+  }
+}
+
+function buildChips() {
+  const present = [...new Set(schools.map(s => s.c))].sort((a, b) => a === '?' ? 1 : b === '?' ? -1 : a.localeCompare(b));
+  document.getElementById('classes').innerHTML = present.map(c =>
+    `<div class="chip" data-c="${c}" onclick="toggle('${c}')"><span class="dot" style="background:${CLASS_COLORS[c]}"></span>${c === '?' ? 'No class' : c}</div>`
+  ).join('');
+}
+
+function toggle(c) {
+  hidden.has(c) ? hidden.delete(c) : hidden.add(c);
+  document.querySelector(`.chip[data-c="${c}"]`).classList.toggle('off', hidden.has(c));
+  render();
+}
+
+function render() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  layer.clearLayers();
+  const shown = schools.filter(s => !hidden.has(s.c) && (!q || s.n.toLowerCase().includes(q)));
+  shown.forEach(s => {
+    L.circleMarker([s.lat, s.lng], { radius: 6, color: '#fff', weight: 1, fillColor: CLASS_COLORS[s.c], fillOpacity: .95 })
+      .bindPopup(`<div class="pop">${s.l ? `<img src="${esc(s.l)}" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+        <div><b>${esc(s.n)}</b><span>${s.c === '?' ? 'Class not set' : 'Class ' + s.c} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span></div></div>`)
+      .bindTooltip(esc(s.n))
+      .addTo(layer);
+  });
+  document.getElementById('count').textContent = shown.length + ' of ' + schools.length + ' schools';
+  if (q && shown.length && shown.length <= 10) map.fitBounds(shown.map(s => [s.lat, s.lng]), { padding: [40, 40], maxZoom: 11 });
+}
+
+load();
+</script>
+</body>
+</html>
