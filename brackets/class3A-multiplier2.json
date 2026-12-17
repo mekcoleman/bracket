@@ -1,6 +1,6 @@
 {
   "id": "class3A-multiplier2",
-  "title": "Class 3A Multiplier Bracket Adjustment",
+  "title": "Class 3A Multiplier Bracket Projection",
   "bracketType": "48split",
   "orientation": "lr",
   "roundNames": [
@@ -212,13 +212,13 @@
     },
     {
       "seed": 16,
-      "name": "Harrisburg",
-      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp"
+      "name": "Metropolis (Massac County)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg"
     },
     {
       "seed": 17,
-      "name": "Metropolis (Massac County)",
-      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg"
+      "name": "Harrisburg",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp"
     },
     {
       "seed": 18,
@@ -247,13 +247,13 @@
     },
     {
       "seed": 23,
-      "name": "Effingham",
-      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/J5ETMEWDABFAJOFRNQPJHPC4M4.webp"
+      "name": "Columbia",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp"
     },
     {
       "seed": 24,
-      "name": "Columbia",
-      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp"
+      "name": "Jacksonville (Routt)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/USPJXEAPXZCHLDQZBRVII2GCAI.webp"
     }
   ],
   "matchups": [
@@ -615,14 +615,14 @@
       "isBye": false,
       "team1": {
         "seed": 16,
-        "name": "Harrisburg",
-        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp",
+        "name": "Metropolis (Massac County)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg",
         "score": null
       },
       "team2": {
         "seed": 17,
-        "name": "Metropolis (Massac County)",
-        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg",
+        "name": "Harrisburg",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp",
         "score": null
       },
       "winner": null
@@ -641,8 +641,8 @@
       },
       "team2": {
         "seed": 24,
-        "name": "Columbia",
-        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp",
+        "name": "Jacksonville (Routt)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/USPJXEAPXZCHLDQZBRVII2GCAI.webp",
         "score": null
       },
       "winner": null
@@ -721,8 +721,8 @@
       },
       "team2": {
         "seed": 23,
-        "name": "Effingham",
-        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/J5ETMEWDABFAJOFRNQPJHPC4M4.webp",
+        "name": "Columbia",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp",
         "score": null
       },
       "winner": null
@@ -968,7 +968,7 @@
       "winner": null
     }
   ],
-  "createdAt": "2026-12-17T00:09:45.231Z",
-  "updatedAt": "2026-12-17T00:09:45.231Z",
-  "editCode": "QE27-39UF"
+  "createdAt": "2026-12-17T02:51:52.452Z",
+  "updatedAt": "2026-12-17T02:51:52.452Z",
+  "editCode": "NPMP-NWGR"
 }
