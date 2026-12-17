@@ -1,0 +1,974 @@
+{
+  "id": "class3A-multiplier2",
+  "title": "Class 3A Multiplier Bracket Adjustment",
+  "bracketType": "48split",
+  "orientation": "lr",
+  "roundNames": [
+    "Opening Round",
+    "Second Round",
+    "Quarterfinals",
+    "Semifinals",
+    "Final",
+    "State Championship"
+  ],
+  "teams": [],
+  "northTeams": [
+    {
+      "seed": 1,
+      "name": "Richmond-Burton",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/2W5GX6VM5VGW5B35JVCMV33NHA.jpeg"
+    },
+    {
+      "seed": 2,
+      "name": "Byron",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DL4EONBUW5HZNPKXWWSWCWXYGQ.jpg"
+    },
+    {
+      "seed": 3,
+      "name": "Coal City",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/M2JSO5RP2VELBCDL6R2BCBVWIM.jpg"
+    },
+    {
+      "seed": 4,
+      "name": "Aurora (Christian)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/YP6CRWDH5NGULLNJYLIY7PKYKE.png"
+    },
+    {
+      "seed": 5,
+      "name": "Macomb",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/22JEAZLEOZETTEWMAABPGEKSFY.webp"
+    },
+    {
+      "seed": 6,
+      "name": "Johnsburg",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/GTHAPAORKNGHRLWFEWA4EUAU6U.jpeg"
+    },
+    {
+      "seed": 7,
+      "name": "Manteno",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/ZFDK5KQOANEWVEFCWDEPDC4VC4.png"
+    },
+    {
+      "seed": 8,
+      "name": "Chicago (Dyett)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/7CCEUKTL4RHBNCBWZNP7IADVOM.png"
+    },
+    {
+      "seed": 9,
+      "name": "Kewanee",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/7ZI4YOGHRRFNHJTI2KW6KPYQGU.GIF"
+    },
+    {
+      "seed": 10,
+      "name": "Sterling (Newman Central Catholic)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QG3WVTHPXBBDBOTT726IKVWYBM.png"
+    },
+    {
+      "seed": 11,
+      "name": "Sandwich",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LZFVGMMJE5CWPEKR5VPYWS5GOU.png"
+    },
+    {
+      "seed": 12,
+      "name": "Genoa-Kingston",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/T4G5G5SHMNDERH7LX336FE3464.jpg"
+    },
+    {
+      "seed": 13,
+      "name": "Chicago (South Shore)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/WZSFAIFAWNGS5DBWPG6J64VXIM.webp"
+    },
+    {
+      "seed": 14,
+      "name": "Fairbury (Prairie Central)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LCBXFS4575HRTBJOVM63GVGKGU.jpg"
+    },
+    {
+      "seed": 15,
+      "name": "Princeton",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/XGPRPJLQQFFN7DFSKQVUIJPPTU.png"
+    },
+    {
+      "seed": 16,
+      "name": "Poplar Grove (North Boone)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4S62D7FHMZHMFFU7TCNAI7V3HY.webp"
+    },
+    {
+      "seed": 17,
+      "name": "Eureka",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/Y4A7D7H52ZG4FMOQHLEBAUSDDU.webp"
+    },
+    {
+      "seed": 18,
+      "name": "Lisle",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/YKAPQ3IDCVEXZJUXX3JLGKU3UA.jpg"
+    },
+    {
+      "seed": 19,
+      "name": "Monmouth",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QJVIZ7UL5FC4JKECMNRZMTR7GQ.webp"
+    },
+    {
+      "seed": 20,
+      "name": "Woodstock (Marian)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/G7AGFHM4EZH5BB3K4T32FPD5I4.webp"
+    },
+    {
+      "seed": 21,
+      "name": "Pontiac",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/B2JNUNBLLJDLXLFZMXGBHFDI3I.webp"
+    },
+    {
+      "seed": 22,
+      "name": "Chillicothe (Illinois Valley Central)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/OZPCHA5SSBGWBN6VJMWAVWX7LQ.webp"
+    },
+    {
+      "seed": 23,
+      "name": "Marengo",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/KU3TGIZJ3RHF5GT323UFO7EZ3A.jpg"
+    },
+    {
+      "seed": 24,
+      "name": "Mendota",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DJHLMFJ6PFFJTDBDARNAE5TZ7M.jpg"
+    }
+  ],
+  "southTeams": [
+    {
+      "seed": 1,
+      "name": "Hillsboro",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/6IMU5FZLAFGH5NXEDK4ADCNDJM.webp"
+    },
+    {
+      "seed": 2,
+      "name": "St. Joseph (Ogden)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/3XXBEQQNMNCDBJJ4Q24E2Y44AA.webp"
+    },
+    {
+      "seed": 3,
+      "name": "Mt. Carmel",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/R3TC2C2QAND5DBUMD6U4OJLETI.webp"
+    },
+    {
+      "seed": 4,
+      "name": "Rochester",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DI27VO7HVBEUFIGIRMXAWEC76Q.webp"
+    },
+    {
+      "seed": 5,
+      "name": "Williamsville",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/KV2GY2BXJJC4RH3ZSV2ZRENYZI.jpg"
+    },
+    {
+      "seed": 6,
+      "name": "Breese (Central)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/AW55MK45XZFHXCXKPITC7JD374.png"
+    },
+    {
+      "seed": 7,
+      "name": "Benton",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4E7XNRL6QJFUBA225PZUMME7VU.png"
+    },
+    {
+      "seed": 8,
+      "name": "Monticello",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LJIWBKOIWJBPZKZFBIJGC3HWBQ.webp"
+    },
+    {
+      "seed": 9,
+      "name": "Stanford (Olympia)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/FMTZGJU2DBAYTB3Y43KHY4ZNGY.webp"
+    },
+    {
+      "seed": 10,
+      "name": "Tolono (Unity)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DR6OGHNJVRF77KWUWTRIBUHQ34.jpg"
+    },
+    {
+      "seed": 11,
+      "name": "Freeburg",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/ZXXFQMZYFJFQBIQAMTAKYCCEGI.webp"
+    },
+    {
+      "seed": 12,
+      "name": "Paris",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/SRWZKRKP7BHPJNPVHOHJK3QEP4.webp"
+    },
+    {
+      "seed": 13,
+      "name": "Greenville",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/E2OZVCRKCRAXTEZC7F4KO6SN3Y.webp"
+    },
+    {
+      "seed": 14,
+      "name": "Taylorville",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QC67CAXKAZGWJBHCT5ZDLNWYOU.webp"
+    },
+    {
+      "seed": 15,
+      "name": "Roxana",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/RCZPCVWRSFDR5H5UDBGS4HTS3I.webp"
+    },
+    {
+      "seed": 16,
+      "name": "Harrisburg",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp"
+    },
+    {
+      "seed": 17,
+      "name": "Metropolis (Massac County)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg"
+    },
+    {
+      "seed": 18,
+      "name": "Olney (Richland County)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/2IQX3A3BBRDIPNFIR4UO25M4SM.webp"
+    },
+    {
+      "seed": 19,
+      "name": "Salem",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/HY3EA2LUDBCMNGCJMGSW3BZRUI.jpg"
+    },
+    {
+      "seed": 20,
+      "name": "Decatur (St. Teresa)",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QZRT4UCOFBGTROGIULE2NNKJ7Q.webp"
+    },
+    {
+      "seed": 21,
+      "name": "Staunton",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FMNWFYAVRGWFAGP5ZTCKK6C5E.webp"
+    },
+    {
+      "seed": 22,
+      "name": "Robinson",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/XIK2GQNBAZCIPBVTCWYBQCDHRU.webp"
+    },
+    {
+      "seed": 23,
+      "name": "Effingham",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/J5ETMEWDABFAJOFRNQPJHPC4M4.webp"
+    },
+    {
+      "seed": 24,
+      "name": "Columbia",
+      "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp"
+    }
+  ],
+  "matchups": [
+    {
+      "id": "R0-M0-N",
+      "round": 0,
+      "position": 0,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 16,
+        "name": "Poplar Grove (North Boone)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4S62D7FHMZHMFFU7TCNAI7V3HY.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 17,
+        "name": "Eureka",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/Y4A7D7H52ZG4FMOQHLEBAUSDDU.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M1-N",
+      "round": 0,
+      "position": 1,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 9,
+        "name": "Kewanee",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/7ZI4YOGHRRFNHJTI2KW6KPYQGU.GIF",
+        "score": null
+      },
+      "team2": {
+        "seed": 24,
+        "name": "Mendota",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DJHLMFJ6PFFJTDBDARNAE5TZ7M.jpg",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M2-N",
+      "round": 0,
+      "position": 2,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 12,
+        "name": "Genoa-Kingston",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/T4G5G5SHMNDERH7LX336FE3464.jpg",
+        "score": null
+      },
+      "team2": {
+        "seed": 21,
+        "name": "Pontiac",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/B2JNUNBLLJDLXLFZMXGBHFDI3I.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M3-N",
+      "round": 0,
+      "position": 3,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 13,
+        "name": "Chicago (South Shore)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/WZSFAIFAWNGS5DBWPG6J64VXIM.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 20,
+        "name": "Woodstock (Marian)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/G7AGFHM4EZH5BB3K4T32FPD5I4.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M4-N",
+      "round": 0,
+      "position": 4,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 15,
+        "name": "Princeton",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/XGPRPJLQQFFN7DFSKQVUIJPPTU.png",
+        "score": null
+      },
+      "team2": {
+        "seed": 18,
+        "name": "Lisle",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/YKAPQ3IDCVEXZJUXX3JLGKU3UA.jpg",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M5-N",
+      "round": 0,
+      "position": 5,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 10,
+        "name": "Sterling (Newman Central Catholic)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QG3WVTHPXBBDBOTT726IKVWYBM.png",
+        "score": null
+      },
+      "team2": {
+        "seed": 23,
+        "name": "Marengo",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/KU3TGIZJ3RHF5GT323UFO7EZ3A.jpg",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M6-N",
+      "round": 0,
+      "position": 6,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 11,
+        "name": "Sandwich",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LZFVGMMJE5CWPEKR5VPYWS5GOU.png",
+        "score": null
+      },
+      "team2": {
+        "seed": 22,
+        "name": "Chillicothe (Illinois Valley Central)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/OZPCHA5SSBGWBN6VJMWAVWX7LQ.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M7-N",
+      "round": 0,
+      "position": 7,
+      "side": "N",
+      "isBye": false,
+      "team1": {
+        "seed": 14,
+        "name": "Fairbury (Prairie Central)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LCBXFS4575HRTBJOVM63GVGKGU.jpg",
+        "score": null
+      },
+      "team2": {
+        "seed": 19,
+        "name": "Monmouth",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QJVIZ7UL5FC4JKECMNRZMTR7GQ.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R1-M0-N",
+      "round": 1,
+      "position": 0,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 1,
+        "name": "Richmond-Burton",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/2W5GX6VM5VGW5B35JVCMV33NHA.jpeg",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M1-N",
+      "round": 1,
+      "position": 1,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 8,
+        "name": "Chicago (Dyett)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/7CCEUKTL4RHBNCBWZNP7IADVOM.png",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M2-N",
+      "round": 1,
+      "position": 2,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 5,
+        "name": "Macomb",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/22JEAZLEOZETTEWMAABPGEKSFY.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M3-N",
+      "round": 1,
+      "position": 3,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 4,
+        "name": "Aurora (Christian)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/YP6CRWDH5NGULLNJYLIY7PKYKE.png",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M4-N",
+      "round": 1,
+      "position": 4,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 2,
+        "name": "Byron",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DL4EONBUW5HZNPKXWWSWCWXYGQ.jpg",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M5-N",
+      "round": 1,
+      "position": 5,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 7,
+        "name": "Manteno",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/ZFDK5KQOANEWVEFCWDEPDC4VC4.png",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M6-N",
+      "round": 1,
+      "position": 6,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 6,
+        "name": "Johnsburg",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/GTHAPAORKNGHRLWFEWA4EUAU6U.jpeg",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M7-N",
+      "round": 1,
+      "position": 7,
+      "side": "N",
+      "isBye": true,
+      "team1": {
+        "seed": 3,
+        "name": "Coal City",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/M2JSO5RP2VELBCDL6R2BCBVWIM.jpg",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M0-N",
+      "round": 2,
+      "position": 0,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M1-N",
+      "round": 2,
+      "position": 1,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M2-N",
+      "round": 2,
+      "position": 2,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M3-N",
+      "round": 2,
+      "position": 3,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R3-M0-N",
+      "round": 3,
+      "position": 0,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R3-M1-N",
+      "round": 3,
+      "position": 1,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R4-M0-N",
+      "round": 4,
+      "position": 0,
+      "side": "N",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R0-M0-S",
+      "round": 0,
+      "position": 0,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 16,
+        "name": "Harrisburg",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/IN366ITRWVD33EGP3VWJN726AQ.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 17,
+        "name": "Metropolis (Massac County)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FATNXBL3ZEKPEA46UMIWOH7KI.jpg",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M1-S",
+      "round": 0,
+      "position": 1,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 9,
+        "name": "Stanford (Olympia)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/FMTZGJU2DBAYTB3Y43KHY4ZNGY.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 24,
+        "name": "Columbia",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LY5WQPJSBNERPMT3OBTLYHMPPM.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M2-S",
+      "round": 0,
+      "position": 2,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 12,
+        "name": "Paris",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/SRWZKRKP7BHPJNPVHOHJK3QEP4.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 21,
+        "name": "Staunton",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4FMNWFYAVRGWFAGP5ZTCKK6C5E.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M3-S",
+      "round": 0,
+      "position": 3,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 13,
+        "name": "Greenville",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/E2OZVCRKCRAXTEZC7F4KO6SN3Y.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 20,
+        "name": "Decatur (St. Teresa)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QZRT4UCOFBGTROGIULE2NNKJ7Q.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M4-S",
+      "round": 0,
+      "position": 4,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 15,
+        "name": "Roxana",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/RCZPCVWRSFDR5H5UDBGS4HTS3I.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 18,
+        "name": "Olney (Richland County)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/2IQX3A3BBRDIPNFIR4UO25M4SM.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M5-S",
+      "round": 0,
+      "position": 5,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 10,
+        "name": "Tolono (Unity)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DR6OGHNJVRF77KWUWTRIBUHQ34.jpg",
+        "score": null
+      },
+      "team2": {
+        "seed": 23,
+        "name": "Effingham",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/J5ETMEWDABFAJOFRNQPJHPC4M4.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M6-S",
+      "round": 0,
+      "position": 6,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 11,
+        "name": "Freeburg",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/ZXXFQMZYFJFQBIQAMTAKYCCEGI.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 22,
+        "name": "Robinson",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/XIK2GQNBAZCIPBVTCWYBQCDHRU.webp",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R0-M7-S",
+      "round": 0,
+      "position": 7,
+      "side": "S",
+      "isBye": false,
+      "team1": {
+        "seed": 14,
+        "name": "Taylorville",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/QC67CAXKAZGWJBHCT5ZDLNWYOU.webp",
+        "score": null
+      },
+      "team2": {
+        "seed": 19,
+        "name": "Salem",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/HY3EA2LUDBCMNGCJMGSW3BZRUI.jpg",
+        "score": null
+      },
+      "winner": null
+    },
+    {
+      "id": "R1-M0-S",
+      "round": 1,
+      "position": 0,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 1,
+        "name": "Hillsboro",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/6IMU5FZLAFGH5NXEDK4ADCNDJM.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M1-S",
+      "round": 1,
+      "position": 1,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 8,
+        "name": "Monticello",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/LJIWBKOIWJBPZKZFBIJGC3HWBQ.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M2-S",
+      "round": 1,
+      "position": 2,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 5,
+        "name": "Williamsville",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/KV2GY2BXJJC4RH3ZSV2ZRENYZI.jpg",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M3-S",
+      "round": 1,
+      "position": 3,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 4,
+        "name": "Rochester",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/DI27VO7HVBEUFIGIRMXAWEC76Q.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M4-S",
+      "round": 1,
+      "position": 4,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 2,
+        "name": "St. Joseph (Ogden)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/3XXBEQQNMNCDBJJ4Q24E2Y44AA.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M5-S",
+      "round": 1,
+      "position": 5,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 7,
+        "name": "Benton",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/4E7XNRL6QJFUBA225PZUMME7VU.png",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M6-S",
+      "round": 1,
+      "position": 6,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 6,
+        "name": "Breese (Central)",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/AW55MK45XZFHXCXKPITC7JD374.png",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R1-M7-S",
+      "round": 1,
+      "position": 7,
+      "side": "S",
+      "isBye": true,
+      "team1": {
+        "seed": 3,
+        "name": "Mt. Carmel",
+        "logo": "https://cloudfront-us-east-1.images.arcpublishing.com/shawmedia/R3TC2C2QAND5DBUMD6U4OJLETI.webp",
+        "score": null
+      },
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M0-S",
+      "round": 2,
+      "position": 0,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M1-S",
+      "round": 2,
+      "position": 1,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M2-S",
+      "round": 2,
+      "position": 2,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R2-M3-S",
+      "round": 2,
+      "position": 3,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R3-M0-S",
+      "round": 3,
+      "position": 0,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R3-M1-S",
+      "round": 3,
+      "position": 1,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "R4-M0-S",
+      "round": 4,
+      "position": 0,
+      "side": "S",
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    },
+    {
+      "id": "CHAMPIONSHIP",
+      "round": 5,
+      "position": 0,
+      "side": null,
+      "isBye": false,
+      "team1": null,
+      "team2": null,
+      "winner": null
+    }
+  ],
+  "createdAt": "2026-12-17T00:09:45.231Z",
+  "updatedAt": "2026-12-17T00:09:45.231Z",
+  "editCode": "QE27-39UF"
+}
